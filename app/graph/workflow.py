@@ -3,13 +3,13 @@ from langgraph.constants import Send
 
 from app.graph.state import GraphState
 
-from app.agents.intent import IntentAgent
-from app.agents.planner import PlannerAgent
+from app.agents.intent_agent import IntentAgent
+from app.agents.planner_agent import PlannerAgent
 from app.agents.knowledge_agent import KnowledgeAgent
 from app.agents.sql_agent import SqlAgent
 from app.agents.web_agent import WebAgent
 from app.agents.evidence_processor import EvidenceProcessor
-from app.agents.reflection import ReflectionAgent
+from app.agents.reflection_agent import ReflectionAgent
 from app.agents.response_agent import ResponseAgent
 
 
