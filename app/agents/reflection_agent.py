@@ -26,8 +26,7 @@ class ReflectionAgent(BaseAgent):
             "retry_count": retry_count + (1 if needs_retrieval else 0),
             "reflection": self.build_summary(
                 confidence,
-                retry_count,
-                # max_retries,
+                needs_retrieval,
             ),
         }
 

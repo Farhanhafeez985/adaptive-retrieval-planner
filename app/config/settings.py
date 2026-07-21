@@ -17,6 +17,11 @@ class Settings(BaseSettings):
 
     POSTGRES_URL: str = ""
 
+    LANGSMITH_API_KEY: str = ""
+    LANGSMITH_TRACING: bool = False
+    LANGSMITH_PROJECT: str = ""
+    LANGSMITH_ENDPOINT: str = "https://api.smith.langchain.com"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore",
