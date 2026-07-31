@@ -15,7 +15,6 @@ class ResponseAgent(BaseAgent):
                 for item in state["processed_evidence"]
             ]
         )
-
         response = self.llm.invoke(
             [
                 ("system", RESPONSE_PROMPT),
@@ -34,7 +33,6 @@ class ResponseAgent(BaseAgent):
                 ),
             ]
         )
-
         return {
-            "answer": "response.content",
+            "answer": response.content
         }

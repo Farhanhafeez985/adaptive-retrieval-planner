@@ -4,6 +4,18 @@ from operator import add
 from app.models.retrieval import RetrievalStep
 
 
+def evidence_reducer(old, new):
+    if not new:
+        return old
+    unique = {}
+    for item in old + new:
+        key = (
+            item["source"],
+            item["metadata"].get("url"),
+        )
+        unique[key] = item
+    return list(unique.values())
+
 class Evidence(TypedDict):
     source: str
     content: str
@@ -66,7 +78,10 @@ class GraphState(TypedDict):
     #     List[Evidence],
     #     add
     # ]
-    evidence: Annotated[List[Evidence], add]
+    evidence: Annotated[
+        List[Evidence],
+        evidence_reducer
+    ]
 
     processed_evidence: List[Evidence]
 
@@ -75,6 +90,7 @@ class GraphState(TypedDict):
     answer: Optional[str]
     needs_retrieval: bool
     reflection: str
+    reflection_feedback: dict
 
 
     # =====================

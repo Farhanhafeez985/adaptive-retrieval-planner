@@ -1,5 +1,6 @@
 from app.agents.base import BaseAgent
-from app.graph.state import GraphState
+from app.models.retrieval import ReflectionResponse
+from app.llm.prompts import REFLECTION_PROMPT
 
 
 class ReflectionAgent(BaseAgent):
@@ -8,36 +9,50 @@ class ReflectionAgent(BaseAgent):
 
     def run(self, state):
 
-        confidence = self.calculate_confidence(
-            state["processed_evidence"]
+        llm = self.structured_llm(ReflectionResponse)
+
+        response = llm.invoke(
+            [
+                ("system", REFLECTION_PROMPT),
+                (
+                    "human",
+                    f"""
+                        User Query:
+                        {state["query"]}
+                        
+                        Current Retry:
+                        {state["retry_count"]}
+                        
+                        Evidence:
+                        
+                        {state["processed_evidence"]}
+                        """
+                )
+            ]
         )
 
-        retry_count = state.get("retry_count", 0)
-        max_retries = state.get("max_retries", 2)
+        retry_count = state["retry_count"]
+        max_retries = state["max_retries"]
 
-        needs_retrieval = (
-            confidence < self.MIN_CONFIDENCE
-            and retry_count < max_retries
-        )
+        confidence = response.confidence
+
+        if confidence >= self.MIN_CONFIDENCE:
+            status = "success"
+            needs_retrieval = False
+
+        elif retry_count < max_retries:
+            status = "retry"
+            needs_retrieval = True
+
+        else:
+            status = "failed"
+            needs_retrieval = False
 
         return {
             "confidence": confidence,
+            "status": status,
             "needs_retrieval": needs_retrieval,
-            "retry_count": retry_count + (1 if needs_retrieval else 0),
-            "reflection": self.build_summary(
-                confidence,
-                needs_retrieval,
-            ),
+            "retry_count": retry_count + (1 if status == "retry" else 0),
+            "reflection": response.reason,
+            "reflection_feedback": response.model_dump(exclude={"confidence"}),
         }
-
-    def calculate_confidence(self, evidence):
-        if not evidence:
-            return 0.0
-        scores = [item["score"] for item in evidence]
-        return round(sum(scores) / len(scores), 2)
-
-
-    def build_summary(self, confidence, needs_retrieval):
-        if needs_retrieval:
-            return "Evidence is insufficient."
-        return "Enough evidence collected."

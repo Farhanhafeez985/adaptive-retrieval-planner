@@ -11,6 +11,7 @@ class WebAgent(BaseAgent):
 
     def run(self, state: GraphState):
         print("🟠 Web Agent executing")
+
         result = self.tavily.search(
             query=state["query"],
             max_results=1,
@@ -29,6 +30,28 @@ class WebAgent(BaseAgent):
                 }
             )
 
+        existing = {
+            (
+                item["source"],
+                item["metadata"].get("url"),
+            )
+            for item in state.get("evidence", [])
+        }
+
+        new_evidence = [
+            item
+            for item in evidence
+            if (
+                   item["source"],
+                   item["metadata"].get("url"),
+               ) not in existing
+        ]
+        print("State evidence length:", len(state.get("evidence", [])))
+        print("=" * 50)
+        print("Existing evidence:", len(state.get("evidence", [])))
+        print("Retry:", state.get("retry_count"))
+        print("=" * 50)
+        print("Returned evidence:", len(new_evidence))
         return {
-            "evidence": evidence
+            "evidence": new_evidence
         }
