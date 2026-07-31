@@ -27,7 +27,4 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-
-print("Loading settings...")
 settings = Settings()
-print("Settings loaded")

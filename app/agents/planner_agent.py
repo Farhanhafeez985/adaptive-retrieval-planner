@@ -9,28 +9,44 @@ class PlannerAgent(BaseAgent):
     def run(self, state: GraphState) -> GraphState:
 
         llm = self.structured_llm(PlannerResponse)
+        human_prompt = f"""
+        User Query:
+        {state["query"]}
 
+        User Goal:
+        {state["user_goal"]}
+
+        Entities:
+        {state["entities"]}
+
+        Complexity:
+        {state["complexity"]}
+
+        Retry Count:
+        {state["retry_count"]}
+
+        Current Confidence:
+        {state.get("confidence", 0)}
+
+        Reflection:
+        {state.get("reflection", "")}
+
+        Reflection Feedback:
+        {state.get("reflection_feedback", {})}
+
+        Existing Evidence Count:
+        {len(state.get("evidence", []))}
+        """
+        print(human_prompt)
         response = llm.invoke(
             [
                 ("system", PLANNER_PROMPT),
                 (
-                    "human",
-                    f"""
-                        User Query:
-                        {state["query"]}
-                        
-                        User Goal:
-                        {state["user_goal"]}
-                        
-                        Entities:
-                        {state["entities"]}
-                        
-                        Complexity:
-                        {state["complexity"]}
-                        """
+                    "human", human_prompt
                 ),
             ]
         )
+
         return {
             **state,
             "execution_mode": response.execution_mode,

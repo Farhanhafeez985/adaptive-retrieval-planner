@@ -1,6 +1,6 @@
 from typing import List, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class IntentResponse(BaseModel):
     user_goal: Literal[
@@ -29,7 +29,12 @@ class RetrievalStep(BaseModel):
         "web_agent",
     ]
 
+    query: str = Field(
+        description="The query this retrieval agent should execute."
+    )
+
     description: str
+
     priority: int = 1
 
 
@@ -40,3 +45,10 @@ class PlannerResponse(BaseModel):
     ]
 
     retrieval_plan: List[RetrievalStep]
+
+class ReflectionResponse(BaseModel):
+    confidence: float = Field(ge=0, le=1)
+    reason: str
+    missing_information: list[str] = Field(default_factory=list)
+    avoid_sources: list[str] = Field(default_factory=list)
+    query_hint: str = ""

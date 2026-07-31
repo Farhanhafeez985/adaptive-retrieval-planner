@@ -35,8 +35,7 @@ response_agent = ResponseAgent()
 
 def retrieval_router(state: GraphState):
     print("\n========== RETRIEVAL ROUTER ==========")
-    print(state["retrieval_plan"])
-
+    print(state.keys())
     sends = []
 
     for step in state["retrieval_plan"]:
@@ -44,7 +43,9 @@ def retrieval_router(state: GraphState):
             Send(
                 step["agent"],
                 {
-                    **state,
+                    "query": step["query"],
+                    "retry_count": state["retry_count"],
+                    "evidence": state["evidence"],
                 },
             )
         )
@@ -56,10 +57,7 @@ def retrieval_router(state: GraphState):
 
 
 def reflection_router(state: GraphState):
-
     print("\n========== REFLECTION ROUTER ==========")
-    print("Needs Retrieval:", state["needs_retrieval"])
-
     if state["needs_retrieval"]:
         print("Routing -> planner")
         return "planner"
@@ -94,6 +92,7 @@ def sql_node(state: GraphState):
 
 def web_node(state: GraphState):
     print("\nweb_node")
+    print("Web node id:", id(state))
     return web_agent.run(state)
 
 
